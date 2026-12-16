@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Examen — Inteligencia Artificial Aplicada al Derecho</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .option-card {
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .option-card:hover {
+      transform: translateY(-1px);
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <!-- Encabezado principal -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 no-print">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs uppercase tracking-wider text-indigo-300 font-semibold">Evaluación Académica</p>
+          <h1 class="text-base sm:text-lg font-bold truncate">IA Aplicada al Derecho — Examen de Opción Múltiple</h1>
+        </div>
+      </div>
+
+      <div id="headerExamStatus" class="hidden items-center gap-2 sm:gap-3">
+        <div class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200">
+          <span id="headerProgressLabel">Pregunta 1 de 20</span>
+        </div>
+        <div class="hidden sm:block bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-medium text-indigo-300">
+          Respondidas: <span id="answeredCounter" class="font-bold text-white">0</span> / 20
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de progreso -->
+    <div id="headerProgressTrack" class="hidden w-full bg-slate-800 h-1.5">
+      <div id="progressBar" class="bg-indigo-500 h-1.5 w-0 transition-all duration-300"></div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
+    <!-- Banner de notificaciones (sin alert/confirm) -->
+    <div id="feedbackBanner" class="hidden rounded-2xl border p-4 text-sm font-medium flex items-start justify-between gap-4 no-print" role="alert">
+      <div id="feedbackBannerText" class="leading-relaxed"></div>
+      <button
+        type="button"
+        id="btnCloseBanner"
+        class="text-xs uppercase tracking-wide font-semibold opacity-75 hover:opacity-100 shrink-0 cursor-pointer"
+      >
+        Cerrar
+      </button>
+    </div>
+
+    <!-- =========================================================
+         1. PANTALLA DE INICIO
+    ========================================================== -->
+    <section id="startScreen" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+      <div class="space-y-3 border-b border-slate-100 pb-6">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+          20 Preguntas · 0,50 pts c/u · Escala 1 a 10 · Aprobación con 7,00 puntos
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          Examen de Inteligencia Artificial Aplicada al Derecho
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+          Esta evaluación consta de <strong>20 preguntas</strong> de opción múltiple sobre configuración de asistentes, sistemas agénticos, verificación documental, Gemini Notebook, prompting jurídico y supervisión humana.
+        </p>
+      </div>
+
+      <!-- Reglas de calificación explícitas -->
+      <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200 p-4 sm:p-5 space-y-2">
+        <p class="text-xs font-bold uppercase tracking-wider text-indigo-800">Criterio de calificación (Escala de 1 a 10)</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs sm:text-sm">
+          <div class="bg-white rounded-xl border border-indigo-100 p-3">
+            <span class="text-slate-500 block text-xs">Valor por respuesta</span>
+            <strong class="text-slate-900 font-bold">0,50 puntos c/u</strong>
+          </div>
+          <div class="bg-white rounded-xl border border-indigo-100 p-3">
+            <span class="text-slate-500 block text-xs">Escala de nota final</span>
+            <strong class="text-slate-900 font-bold">1,00 a 10,00 pts</strong>
+          </div>
+          <div class="bg-white rounded-xl border border-indigo-100 p-3">
+            <span class="text-slate-500 block text-xs">Nota de aprobación</span>
+            <strong class="text-emerald-700 font-bold">7,00 pts (14 aciertos)</strong>
+          </div>
+          <div class="bg-white rounded-xl border border-indigo-100 p-3">
+            <span class="text-slate-500 block text-xs">Nota mínima</span>
+            <strong class="text-slate-900 font-bold">1,00 punto</strong>
+          </div>
+        </div>
+        <p class="text-xs text-indigo-900/80 pt-1">
+          Fórmula: 20 preguntas × 0,50 pts c/u = 10,00 pts máximos (si el puntaje acumulado es inferior a 1,00 punto, la nota final se fija en 1,00).
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+          <p class="font-bold text-slate-900">1. Navegación libre</p>
+          <p class="text-slate-600 mt-1">Podés avanzar, retroceder y cambiar tus elecciones antes de finalizar.</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+          <p class="font-bold text-slate-900">2. Sin pistas anticipadas</p>
+          <p class="text-slate-600 mt-1">Durante el recorrido no se revelan respuestas correctas ni errores.</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+          <p class="font-bold text-slate-900">3. Nota final de 1 a 10</p>
+          <p class="text-slate-600 mt-1">Al terminar verás tu nota sobre 10, los puntos sumados y la explicación completa.</p>
+        </div>
+      </div>
+
+      <form id="startForm" class="space-y-5 pt-2" novalidate>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="studentName" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Nombre completo del estudiante <span class="text-rose-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="studentName"
+              required
+              placeholder="Ej.: Lucía Fernández"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+            />
+          </div>
+
+          <div>
+            <label for="studentId" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Legajo / DNI / Correo <span class="text-slate-400 font-normal">(opcional)</span>
+            </label>
+            <input
+              type="text"
+              id="studentId"
+              placeholder="Ej.: LEG-2026-048"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+            />
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
+          <p class="text-xs text-slate-500">
+            Ingresá tu nombre completo para identificar tu certificado de resultados al finalizar.
+          </p>
+          <button
+            type="submit"
+            id="btnStartExam"
+            class="w-full sm:w-auto px-6 py-3 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition cursor-pointer"
+          >
+            Comenzar examen
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- =========================================================
+         2. PANTALLA DEL EXAMEN (1 PREGUNTA POR VEZ, SIN CORRECCIÓN)
+    ========================================================== -->
+    <section id="examScreen" class="hidden space-y-5">
+      <!-- Barra superior de estado del estudiante y mapa rápido de preguntas -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-sm text-slate-700">
+            Estudiante: <span id="activeStudentName" class="font-bold text-slate-900"></span>
+            <span id="activeStudentId" class="text-slate-500"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full">
+              Valor: 0,50 pts
+            </span>
+            <div class="text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-full">
+              <span id="stepIndicatorText">Pregunta 1 de 20</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navegador rápido por número de pregunta -->
+        <div>
+          <p class="text-xs font-medium text-slate-500 mb-2">Navegación rápida (podés volver a cualquier pregunta antes de entregar):</p>
+          <div id="questionNavGrid" class="grid grid-cols-10 gap-1.5 sm:gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Tarjeta de la pregunta actual -->
+      <article id="currentQuestionCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5"></article>
+
+      <!-- Controles de navegación Anterior / Siguiente / Finalizar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <button
+          type="button"
+          id="btnPrevQuestion"
+          class="px-5 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+        >
+          ← Anterior
+        </button>
+
+        <div class="text-center text-xs text-slate-500 order-first sm:order-none">
+          <span id="selectionStatusNote">Seleccioná una opción y avanzá. No se mostrarán resultados hasta finalizar.</span>
+        </div>
+
+        <div class="flex items-center gap-2.5 justify-end">
+          <button
+            type="button"
+            id="btnNextQuestion"
+            class="w-full sm:w-auto px-6 py-2.5 rounded-xl text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer"
+          >
+            Siguiente →
+          </button>
+          <button
+            type="button"
+            id="btnFinishExam"
+            class="hidden w-full sm:w-auto px-6 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition cursor-pointer"
+          >
+            Finalizar y ver resultado
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. PANTALLA DE RESULTADOS AL FINAL DE TODA LA SELECCIÓN
+    ========================================================== -->
+    <section id="resultsScreen" class="hidden space-y-6">
+      <!-- Tarjeta resumen de calificación -->
+      <div class="bg-white rounded-2xl border-2 border-slate-200 shadow-md p-6 sm:p-8 space-y-6 print-shadow-none">
+        <div class="flex flex-col gap-6 pb-6 border-b border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Resultado Final (Escala 1 a 10)</span>
+                <span id="passBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide">
+                  APROBADO (≥ 7,00)
+                </span>
+              </div>
+              <h2 id="resultStudentHeading" class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                Estudiante
+              </h2>
+              <p id="resultStudentMeta" class="text-sm text-slate-600"></p>
+              <p id="resultFeedbackMessage" class="text-sm text-slate-800 font-medium pt-1"></p>
+            </div>
+
+            <!-- Nota destacada en escala 1 a 10 -->
+            <div id="finalGradeHeroCard" class="rounded-2xl border-2 px-6 py-4 text-center shrink-0">
+              <div class="text-xs font-bold uppercase tracking-wider">Nota Final</div>
+              <div id="resultFinalGradeHero" class="text-3xl sm:text-4xl font-extrabold mt-0.5">1,00 / 10</div>
+              <div id="resultHeroStatusWord" class="text-xs font-bold uppercase tracking-wide mt-1">Aprobado</div>
+            </div>
+          </div>
+
+          <!-- 4 tarjetas resumen con el desglose numérico -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-3.5 sm:p-4 text-center">
+              <div class="text-xs font-semibold text-indigo-700 uppercase">Nota Final (1 a 10)</div>
+              <div id="resultFinalGradeCard" class="text-xl sm:text-2xl font-extrabold text-indigo-950 mt-1">1,00 / 10</div>
+              <div class="text-[11px] text-indigo-700 mt-0.5">Escala oficial 1 a 10</div>
+            </div>
+
+            <div class="rounded-2xl bg-slate-100 border border-slate-200 p-3.5 sm:p-4 text-center">
+              <div class="text-xs font-semibold text-slate-700 uppercase">Puntaje Acumulado</div>
+              <div id="resultAccumulatedFormula" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5">0 × 0,50 = 0,00 pts</div>
+              <div id="resultClampNote" class="text-[11px] text-slate-600 mt-0.5">0,50 pts por acierto</div>
+            </div>
+
+            <div class="rounded-2xl bg-slate-100 border border-slate-200 p-3.5 sm:p-4 text-center">
+              <div class="text-xs font-semibold text-slate-700 uppercase">Respuestas Correctas</div>
+              <div id="resultScoreFraction" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0 / 20</div>
+              <div id="resultErrorsSub" class="text-[11px] text-slate-600 mt-0.5">20 incorrectas</div>
+            </div>
+
+            <div id="statusMetricCard" class="rounded-2xl border p-3.5 sm:p-4 text-center">
+              <div class="text-xs font-semibold uppercase">Mínimo para aprobar</div>
+              <div class="text-xl sm:text-2xl font-extrabold mt-1">7,00 pts</div>
+              <div class="text-[11px] mt-0.5">14 respuestas correctas</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filtros y acciones finales -->
+        <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-filter="all"
+              class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white cursor-pointer"
+            >
+              Todas (20)
+            </button>
+            <button
+              type="button"
+              data-filter="incorrect"
+              class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 cursor-pointer"
+            >
+              Incorrectas (<span id="filterIncorrectCount">0</span>)
+            </button>
+            <button
+              type="button"
+              data-filter="correct"
+              class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 cursor-pointer"
+            >
+              Correctas (<span id="filterCorrectCount">0</span>)
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              id="btnCopySummary"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-800 hover:bg-slate-100 transition cursor-pointer"
+            >
+              Copiar resumen
+            </button>
+            <button
+              type="button"
+              id="btnPrintExam"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-800 hover:bg-slate-100 transition cursor-pointer"
+            >
+              Imprimir / PDF
+            </button>
+            <button
+              type="button"
+              id="btnRestartExam"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer"
+            >
+              Reiniciar examen
+            </button>
+          </div>
+        </div>
+
+        <!-- Caja de resumen textual exportable -->
+        <div id="summaryBox" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-4">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Resumen del examen</span>
+            <button
+              type="button"
+              id="btnHideSummaryBox"
+              class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+            >
+              Ocultar
+            </button>
+          </div>
+          <pre id="summaryText" class="text-xs text-slate-800 whitespace-pre-wrap font-mono leading-relaxed"></pre>
+        </div>
+      </div>
+
+      <!-- Desglose detallado de las 20 preguntas -->
+      <div class="space-y-3">
+        <h3 class="text-lg font-extrabold text-slate-900 px-1">
+          Desglose detallado de respuestas y explicación pedagógica
+        </h3>
+        <div id="resultsBreakdownContainer" class="space-y-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-4xl mx-auto px-4 sm:px-6 py-8 text-center text-xs text-slate-500 no-print">
+    Evaluación sobre Inteligencia Artificial Aplicada al Derecho · Revisá siempre las fuentes oficiales y aplicá supervisión humana profesional.
+  </footer>
+
+  <script>
+    /**
+     * Banco completo de las 20 preguntas exactas trabajadas en la conversación,
+     * cada una con un valor de 0,50 puntos (20 × 0,50 = 10,00 puntos máximos).
+     */
+    const POINTS_PER_QUESTION = 0.5;
+    const MIN_GRADE = 1.0;
+    const MAX_GRADE = 10.0;
+    const PASS_GRADE = 7.0; // Nota mínima de aprobación (14 respuestas correctas × 0,50 = 7,00 pts)
+
+    const EXAM_QUESTIONS = [
+      {
+        number: 1,
+        points: POINTS_PER_QUESTION,
+        topic: "Proyectos en ChatGPT",
+        question: "¿Qué utilidad aporta incorporar instrucciones específicas a un proyecto de ChatGPT?",
+        options: {
+          a: "Dar acceso automático a expedientes de terceros.",
+          b: "Garantizar que cada respuesta sea jurídicamente vinculante.",
+          c: "Convertir todo archivo en una fuente oficial.",
+          d: "Orientar las conversaciones del proyecto conforme a criterios comunes."
+        },
+        correct: "d",
+        explanation: {
+          whyCorrect: "Los proyectos en ChatGPT agrupan conversaciones, archivos de referencia e instrucciones personalizadas compartidas para que todas las interacciones dentro del proyecto sigan un mismo marco metodológico, tono, rol o formato sin repetir las pautas en cada chat.",
+          whyWrong: {
+            a: "Redactar una instrucción no conecta al modelo con bases privadas ni autoriza acceso a expedientes de terceros.",
+            b: "Las instrucciones definen el estilo y criterio de trabajo, pero no otorgan fuerza jurídica vinculante a las salidas.",
+            c: "Subir documentos o fijar reglas no convierte archivos privados o borradores en fuentes oficiales."
+          }
+        }
+      },
+      {
+        number: 2,
+        points: POINTS_PER_QUESTION,
+        topic: "Complementos y servicios externos",
+        question: "¿Qué debe comprobarse antes de utilizar un complemento que accede a servicios externos?",
+        options: {
+          a: "Solamente el nombre comercial del complemento.",
+          b: "La cantidad de ejemplos incluidos en su descripción.",
+          c: "Únicamente la extensión de sus respuestas.",
+          d: "Sus permisos, el alcance de las acciones y el tratamiento de los datos."
+        },
+        correct: "d",
+        explanation: {
+          whyCorrect: "Cuando un complemento o conector interactúa con servicios externos, resulta imprescindible verificar qué permisos solicita, qué acciones puede ejecutar (lectura, escritura, envío o modificación) y cómo se almacenan, comparten o protegen los datos.",
+          whyWrong: {
+            a: "El nombre comercial no aporta información técnica sobre privilegios de acceso ni privacidad.",
+            b: "La cantidad de ejemplos ilustrativos no evalúa riesgos operativos ni de protección de datos.",
+            c: "La extensión de las respuestas es un rasgo formal irrelevante frente al control de accesos y seguridad."
+          }
+        }
+      },
+      {
+        number: 3,
+        points: POINTS_PER_QUESTION,
+        topic: "Sistemas agénticos",
+        question: "¿Qué caracteriza a un sistema de inteligencia artificial con capacidades agénticas?",
+        options: {
+          a: "La capacidad de almacenar instrucciones personalizadas.",
+          b: "La producción de respuestas más extensas que las de un sistema conversacional.",
+          c: "La capacidad de planificar y ejecutar acciones mediante herramientas para alcanzar un objetivo, dentro de determinados límites.",
+          d: "La generación de contenidos sin necesidad de establecer objetivos, instrucciones ni mecanismos de control."
+        },
+        correct: "c",
+        explanation: {
+          whyCorrect: "Un sistema agéntico descompone un objetivo en pasos, selecciona y utiliza herramientas (búsqueda, ejecución de código, lectura de archivos, APIs), evalúa resultados intermedios y ajusta su plan dentro de los límites y controles establecidos.",
+          whyWrong: {
+            a: "Almacenar instrucciones personalizadas es una función de memoria o configuración de contexto, no de agencia operativa.",
+            b: "La longitud del texto generado no define la agencia; un agente puede ejecutar múltiples pasos y devolver una salida breve.",
+            d: "Los sistemas agénticos requieren objetivos claros, restricciones y supervisión humana para operar con seguridad."
+          }
+        }
+      },
+      {
+        number: 4,
+        points: POINTS_PER_QUESTION,
+        topic: "Rigor fáctico y respaldo documental",
+        question: "Si la IA sugiere agregar un hecho no documentado a un escrito, ¿cómo corresponde proceder?",
+        options: {
+          a: "Excluirlo como afirmación fáctica hasta contar con respaldo y señalar la necesidad de verificarlo.",
+          b: "Incorporarlo si resulta compatible con los demás hechos.",
+          c: "Agregar una cita genérica para darle sustento.",
+          d: "Presentarlo como hecho probable sin advertencias."
+        },
+        correct: "a",
+        explanation: {
+          whyCorrect: "Los modelos de lenguaje pueden completar vacíos narrativos o inferir datos no acreditados. Todo hecho afirmado en un escrito requiere sustento documental o probatorio verificable; si no surge de las constancias, debe excluirse como afirmación fáctica y marcarse para verificación.",
+          whyWrong: {
+            b: "La mera verosimilitud o coherencia interna no transforma una suposición en un hecho probado.",
+            c: "Añadir una cita genérica para respaldar un dato inexistente constituye una referencia falsa o imprecisa.",
+            d: "Presentar una inferencia sin respaldo como 'probable' sin advertirlo induce a error sobre lo efectivamente acreditado."
+          }
+        }
+      },
+      {
+        number: 5,
+        points: POINTS_PER_QUESTION,
+        topic: "Habilidades jurídicas reutilizables",
+        question: "¿Qué contenido conviene incluir en las instrucciones de una habilidad jurídica reutilizable?",
+        options: {
+          a: "Objetivo, procedimiento, restricciones, formato y controles de verificación.",
+          b: "Una lista de conclusiones que siempre deba confirmar.",
+          c: "Solo una descripción general de la profesión.",
+          d: "Datos confidenciales de todos los clientes anteriores."
+        },
+        correct: "a",
+        explanation: {
+          whyCorrect: "Una habilidad o instrucción reutilizable consistente y auditable necesita definir qué tarea cumple (objetivo), qué pasos sigue (procedimiento), qué tiene prohibido hacer (restricciones), cómo organiza la salida (formato) y qué chequeos exige antes de concluir (controles de verificación).",
+          whyWrong: {
+            b: "Fijar conclusiones predeterminadas sesga el análisis e impide valorar objetivamente los hechos y el derecho de cada caso.",
+            c: "Una descripción genérica del rol aporta contexto mínimo, pero no garantiza rigor metodológico ni estandarización.",
+            d: "Incluir datos confidenciales de terceros vulnera el secreto profesional y las normas de protección de datos personales."
+          }
+        }
+      },
+      {
+        number: 6,
+        points: POINTS_PER_QUESTION,
+        topic: "Gestión de incertidumbre en extracción",
+        question: "¿Qué instrucción permite gestionar mejor la incertidumbre al extraer datos de un documento?",
+        options: {
+          a: "Identificá los datos ausentes y distinguí información expresa de inferencias.",
+          b: "Elegí la interpretación más probable y presentala como un hecho.",
+          c: "Omití los campos dudosos sin advertirlo.",
+          d: "Completá los campos vacíos con los valores más habituales."
+        },
+        correct: "a",
+        explanation: {
+          whyCorrect: "Exigir explícitamente que señale los datos faltantes y separe lo que surge de manera literal (información expresa) de cualquier deducción (inferencia) contiene las alucinaciones y mantiene la trazabilidad respecto de la fuente.",
+          whyWrong: {
+            b: "Convertir una probabilidad en afirmación fáctica oculta la ambigüedad e introduce errores silenciosos.",
+            c: "Suprimir datos dudosos sin advertirlo impide saber si el dato faltaba en el documento o hubo una duda de lectura.",
+            d: "Rellenar vacíos con valores habituales fabrica datos inexistentes y altera la fidelidad al original."
+          }
+        }
+      },
+      {
+        number: 7,
+        points: POINTS_PER_QUESTION,
+        topic: "Estandarización de informes contractuales",
+        question: "Un estudio jurídico necesita estandarizar la elaboración de informes sobre contratos de diferentes clientes, utilizando siempre los mismos criterios de análisis y formato. ¿Qué recurso resulta más adecuado?",
+        options: {
+          a: "Crear una conversación nueva para cada contrato y redactar nuevamente todas las instrucciones.",
+          b: "Incorporar todos los contratos de los clientes a una única conversación.",
+          c: "Configurar un complemento o habilidad reutilizable con instrucciones, criterios y formatos específicos.",
+          d: "Utilizar un buscador de Internet para localizar modelos de informes similares."
+        },
+        correct: "c",
+        explanation: {
+          whyCorrect: "Encapsular las reglas de análisis, criterios de revisión y estructura de salida en un complemento o habilidad reutilizable permite aplicar automáticamente el mismo estándar en cada contrato, manteniendo aislados los asuntos de cada cliente.",
+          whyWrong: {
+            a: "Reescribir las instrucciones desde cero en cada conversación es ineficiente y propenso a variaciones u omisiones.",
+            b: "Mezclar contratos de distintos clientes en un mismo hilo contamina el contexto, reduce precisión y genera riesgos de confidencialidad.",
+            d: "Buscar plantillas genéricas en Internet no aplica sistemáticamente los criterios internos del estudio sobre los documentos propios."
+          }
+        }
+      },
+      {
+        number: 8,
+        points: POINTS_PER_QUESTION,
+        topic: "Gemini Notebook en docencia",
+        question: "Un docente quiere preparar material de estudio a partir de su propio programa y lecturas. ¿Qué uso de Gemini Notebook resulta adecuado?",
+        options: {
+          a: "Solicitar que certifique los conocimientos de los alumnos sin evaluación.",
+          b: "Crear un cuaderno con esas fuentes y generar síntesis para revisar.",
+          c: "Publicar automáticamente todos los documentos del curso.",
+          d: "Sustituir las lecturas por afirmaciones no vinculadas a las fuentes."
+        },
+        correct: "b",
+        explanation: {
+          whyCorrect: "Gemini Notebook está diseñado para trabajar sobre un conjunto delimitado de fuentes cargadas por el usuario (programa, lecturas, apuntes), generando resúmenes o guías ancladas en esos textos para que el docente las revise y valide.",
+          whyWrong: {
+            a: "Una herramienta de IA no acredita ni certifica aprendizajes estudiantiles, y menos sin evaluación ni supervisión docente.",
+            c: "Cargar documentos en un cuaderno personal no los publica automáticamente ni resuelve decisiones de difusión o derechos de autor.",
+            d: "Incorporar afirmaciones desconectadas de las lecturas contradice el trabajo fundamentado en la bibliografía del programa."
+          }
+        }
+      },
+      {
+        number: 9,
+        points: POINTS_PER_QUESTION,
+        topic: "Utilidades de Gemini Notebook",
+        question: "¿Cuál es una de las principales utilidades de Gemini Notebook?",
+        options: {
+          a: "Crear asistentes que operen autónomamente en cualquier plataforma externa.",
+          b: "Automatizar la presentación de escritos judiciales.",
+          c: "Analizar, sintetizar y consultar un conjunto de fuentes documentales, facilitando la identificación del respaldo de las respuestas.",
+          d: "Ejecutar trámites administrativos en organismos públicos."
+        },
+        correct: "c",
+        explanation: {
+          whyCorrect: "Gemini Notebook funciona como un espacio de análisis y consulta fundamentada en fuentes seleccionadas por el usuario, facilitando resumir, contrastar información y rastrear el respaldo documental de cada respuesta.",
+          whyWrong: {
+            a: "Su objetivo no es desplegar agentes autónomos en plataformas externas arbitrarias.",
+            b: "No presenta escritos ni interactúa directamente con sistemas o portales judiciales.",
+            d: "Tampoco gestiona ni tramita gestiones ante organismos públicos."
+          }
+        }
+      },
+      {
+        number: 10,
+        points: POINTS_PER_QUESTION,
+        topic: "Preparación de audiencias",
+        question: "¿Qué uso es apropiado de la IA para preparar una audiencia?",
+        options: {
+          a: "Inventar precedentes para anticipar escenarios de litigación.",
+          b: "Organizar cuestiones controvertidas y posibles argumentos para revisión profesional.",
+          c: "Determinar de antemano el resultado que debe adoptar el tribunal.",
+          d: "Convertir hipótesis no acreditadas en afirmaciones fácticas."
+        },
+        correct: "b",
+        explanation: {
+          whyCorrect: "En la preparación de una audiencia, la IA resulta valiosa para sistematizar los puntos en disputa, ordenar líneas argumentales, anticipar objeciones y preparar preguntas, siempre bajo revisión y criterio profesional humano.",
+          whyWrong: {
+            a: "Inventar fallos o precedentes inexistentes compromete la seriedad profesional y expone a faltas graves ante el tribunal.",
+            c: "La decisión corresponde exclusivamente al órgano jurisdiccional según la prueba, el derecho y las constancias del proceso.",
+            d: "Transformar hipótesis sin respaldo probatorio en hechos afirmados distorsiona el caso y debilita la postura en audiencia."
+          }
+        }
+      },
+      {
+        number: 11,
+        points: POINTS_PER_QUESTION,
+        topic: "Prompting para análisis judicial",
+        question: "¿Cuál de los siguientes prompts resulta más adecuado para analizar una resolución judicial?",
+        options: {
+          a: "«Identificá los hechos, la cuestión jurídica, los fundamentos y la decisión. Indicá los pasajes que respaldan cada conclusión y no incorpores información ajena al documento».",
+          b: "«Elaborá un análisis jurídico exhaustivo y completá la información faltante».",
+          c: "«Analizá esta resolución como un especialista en Derecho».",
+          d: "«Identificá los argumentos que favorezcan mi posición y elaborá una conclusión convincente»."
+        },
+        correct: "a",
+        explanation: {
+          whyCorrect: "Combina una estructura analítica precisa (hechos, cuestión jurídica, fundamentos y decisión) con dos controles esenciales contra alucinaciones: exigir trazabilidad hacia los pasajes del fallo y prohibir incorporar información ajena al texto.",
+          whyWrong: {
+            b: "Pedir que 'complete la información faltante' incentiva al modelo a inventar o extrapolar datos ausentes en la resolución.",
+            c: "Un rol genérico sin estructura ni restricciones de apego al texto produce resúmenes vagos o desiguales.",
+            d: "Buscar únicamente lo que apoya una postura y redactar una conclusión persuasiva introduce sesgo de confirmación."
+          }
+        }
+      },
+      {
+        number: 12,
+        points: POINTS_PER_QUESTION,
+        topic: "Prompting zero-shot vs. few-shot",
+        question: "¿Qué distingue al prompting zero-shot del prompting few-shot?",
+        options: {
+          a: "El primero no aporta ejemplos de la tarea; el segundo sí.",
+          b: "El primero requiere búsqueda web y el segundo no.",
+          c: "El primero modifica el modelo y el segundo modifica sus parámetros.",
+          d: "El primero utiliza documentos y el segundo los excluye."
+        },
+        correct: "a",
+        explanation: {
+          whyCorrect: "En el prompting zero-shot se formula la instrucción directamente sin ejemplos resueltos dentro del prompt; en el prompting few-shot se incluyen uno o varios ejemplos de entrada y salida esperada para mostrar el patrón o formato deseado.",
+          whyWrong: {
+            b: "La distinción se refiere a la presencia o ausencia de ejemplos demostrativos en el prompt, no al acceso a búsqueda web.",
+            c: "Ninguna de estas técnicas entrena ni modifica los parámetros internos del modelo; ambas operan en tiempo de inferencia.",
+            d: "Adjuntar documentos aporta contexto, lo cual es distinto de incluir pares de ejemplo entrada/salida."
+          }
+        }
+      },
+      {
+        number: 13,
+        points: POINTS_PER_QUESTION,
+        topic: "Cotejo de citas en Gemini Notebook",
+        question: "En Gemini Notebook, ¿qué conviene hacer si una respuesta menciona un pasaje relevante de una sentencia?",
+        options: {
+          a: "Asumir que la referencia acredita la vigencia del precedente.",
+          b: "Sustituir la sentencia por la respuesta del cuaderno.",
+          c: "Abrir la referencia y cotejarla con el documento original.",
+          d: "Citar únicamente el resumen generado sin revisar el pasaje."
+        },
+        correct: "c",
+        explanation: {
+          whyCorrect: "Abrir la referencia vinculada y cotejarla contra el documento original permite comprobar fidelidad literal, evitar recortes fuera de contexto y confirmar que la sentencia sostiene exactamente lo indicado.",
+          whyWrong: {
+            a: "Que un pasaje figure en un fallo no demuestra por sí solo que el precedente conserve vigencia plena o no haya sido superado.",
+            b: "La síntesis generada por el sistema es un apoyo de lectura, nunca un sustituto del texto íntegro de la sentencia.",
+            d: "Citar una paráfrasis o resumen sin contrastar el pasaje en la fuente expone a errores de interpretación."
+          }
+        }
+      },
+      {
+        number: 14,
+        points: POINTS_PER_QUESTION,
+        topic: "Principio de supervisión humana",
+        question: "¿Qué implica el principio de supervisión humana en la utilización de inteligencia artificial aplicada al Derecho?",
+        options: {
+          a: "Que la revisión humana puede limitarse a los aspectos formales del documento generado.",
+          b: "Que las decisiones pueden delegarse cuando el sistema utiliza fuentes oficiales.",
+          c: "Que la intervención profesional solo resulta necesaria cuando el modelo manifiesta incertidumbre.",
+          d: "Que el profesional debe verificar los resultados, conservar el control de las decisiones y asumir la responsabilidad por el producto final."
+        },
+        correct: "d",
+        explanation: {
+          whyCorrect: "La supervisión humana exige que el profesional audite el fondo del contenido generado, conserve el control de las decisiones relevantes y asuma la responsabilidad profesional por lo que firma, presenta o aconseja.",
+          whyWrong: {
+            a: "Limitarse a aspectos formales u ortográficos deja sin control el fondo jurídico, los hechos y la exactitud de las citas.",
+            b: "Que el sistema consulte fuentes oficiales no elimina errores de interpretación o vigencia; la decisión sigue siendo humana.",
+            c: "Los modelos pueden sonar muy seguros incluso al equivocarse, por lo que la revisión no depende de que expresen dudas."
+          }
+        }
+      },
+      {
+        number: 15,
+        points: POINTS_PER_QUESTION,
+        topic: "Instrucciones en Gems vs. reentrenamiento",
+        question: "¿Qué diferencia existe entre personalizar instrucciones de una Gem y reentrenar un modelo?",
+        options: {
+          a: "Personalizar instrucciones incorpora los documentos a una base pública de entrenamiento.",
+          b: "Ambas operaciones modifican necesariamente los parámetros del modelo.",
+          c: "Las instrucciones orientan su comportamiento sin implicar por sí mismas un nuevo entrenamiento de parámetros.",
+          d: "Reentrenar consiste únicamente en cambiar el nombre del asistente."
+        },
+        correct: "c",
+        explanation: {
+          whyCorrect: "Personalizar las instrucciones de una Gem define reglas de comportamiento, rol y formato aplicadas en tiempo de ejecución (inferencia), sin alterar los pesos o parámetros internos de la red neuronal; reentrenar sí modifica parámetros mediante entrenamiento.",
+          whyWrong: {
+            a: "Configurar instrucciones o archivos en una Gem no publica automáticamente esos contenidos en una base pública.",
+            b: "Solo el entrenamiento o fine-tuning modifica los parámetros internos; redactar instrucciones no reentrena el modelo.",
+            d: "Cambiar el nombre de un asistente es un ajuste superficial de interfaz, no un reentrenamiento."
+          }
+        }
+      },
+      {
+        number: 16,
+        points: POINTS_PER_QUESTION,
+        topic: "Proyecto vs. complemento reutilizable",
+        question: "¿Qué diferencia funcional existe entre un proyecto y un complemento reutilizable de ChatGPT?",
+        options: {
+          a: "El proyecto reentrena el modelo; el complemento conserva únicamente conversaciones.",
+          b: "El proyecto ejecuta siempre tareas autónomas; el complemento solo guarda archivos.",
+          c: "El proyecto organiza un trabajo con contexto propio; el complemento puede facilitar capacidades reutilizables en distintas tareas.",
+          d: "Ambos son exclusivamente modalidades de suscripción."
+        },
+        correct: "c",
+        explanation: {
+          whyCorrect: "Un proyecto agrupa conversaciones, archivos e instrucciones en torno a un asunto con contexto propio; un complemento o herramienta reutilizable encapsula capacidades o reglas repetibles aplicables en distintas tareas.",
+          whyWrong: {
+            a: "Un proyecto no reentrena los pesos del modelo ni un complemento se limita a conservar conversaciones.",
+            b: "Un proyecto no actúa como agente autónomo permanente ni un complemento es un mero repositorio de archivos.",
+            d: "Ninguno de los dos es una modalidad o plan de suscripción."
+          }
+        }
+      },
+      {
+        number: 17,
+        points: POINTS_PER_QUESTION,
+        topic: "Búsqueda normativa con Perplexity",
+        question: "Al investigar una reforma normativa reciente mediante Perplexity, ¿qué paso resulta indispensable antes de utilizar el resultado?",
+        options: {
+          a: "Seleccionar la respuesta más extensa independientemente de las fuentes.",
+          b: "Aceptar el primer resultado citado por el sistema.",
+          c: "Consultar el texto oficial y verificar su publicación y vigencia.",
+          d: "Tomar el resumen generado como sustituto de la norma."
+        },
+        correct: "c",
+        explanation: {
+          whyCorrect: "Antes de utilizar información sobre una reforma normativa, resulta indispensable acudir al boletín o digesto oficial para corroborar el texto promulgado, su fecha de publicación y su vigencia efectiva.",
+          whyWrong: {
+            a: "La extensión de una respuesta no equivale a exactitud jurídica ni a respaldo normativo vigente.",
+            b: "El primer enlace citado puede corresponder a notas periodísticas, comentarios o versiones desactualizadas.",
+            d: "El resumen generado por un buscador con IA es orientativo y nunca sustituye el texto oficial de la norma."
+          }
+        }
+      },
+      {
+        number: 18,
+        points: POINTS_PER_QUESTION,
+        topic: "Comparación de fallos en Gemini Notebook",
+        question: "¿Qué estrategia mejora el análisis de un conjunto de fallos en Gemini Notebook?",
+        options: {
+          a: "Incorporar los textos pertinentes y pedir comparaciones respaldadas por pasajes de las fuentes.",
+          b: "Excluir las decisiones contradictorias antes de comparar.",
+          c: "Incorporar únicamente las carátulas y pedir conclusiones completas.",
+          d: "Solicitar que complete los fundamentos ausentes con doctrina probable."
+        },
+        correct: "a",
+        explanation: {
+          whyCorrect: "Cargar los textos pertinentes de las resoluciones e instruir comparaciones respaldadas por pasajes concretos de las fuentes asegura trazabilidad directa hacia cada sentencia y reduce parafraseos infieles.",
+          whyWrong: {
+            b: "Excluir fallos contradictorios empobrece el mapeo jurisprudencial e impide detectar tensiones o cambios de criterio.",
+            c: "Con solo las carátulas no se dispone del contenido decisorio ni de los argumentos de los fallos.",
+            d: "Pedir que complete vacíos con 'doctrina probable' introduce elementos externos y conjeturales."
+          }
+        }
+      },
+      {
+        number: 19,
+        points: POINTS_PER_QUESTION,
+        topic: "Control humano sobre borradores",
+        question: "¿Qué conducta permite conservar control humano sobre un borrador elaborado por IA?",
+        options: {
+          a: "Aceptar las conclusiones cuando el modelo expresa alta confianza.",
+          b: "Delegar la revisión en otro modelo sin examinar el original.",
+          c: "Revisar sustantivamente hechos, fuentes y razonamiento antes de aprobarlo.",
+          d: "Controlar solamente ortografía y presentación visual."
+        },
+        correct: "c",
+        explanation: {
+          whyCorrect: "Conservar control humano real exige auditar el núcleo sustantivo del borrador antes de aprobarlo: verificar que los hechos coincidan con las constancias, comprobar fuentes y vigencia, y evaluar la solidez del razonamiento.",
+          whyWrong: {
+            a: "El tono seguro o asertivo del modelo no garantiza exactitud; puede formular errores con apariencia de certeza.",
+            b: "Delegar la revisión en otro modelo sin intervención humana directa no reemplaza el juicio profesional responsable.",
+            d: "Revisar solo ortografía y presentación deja intactos posibles errores fácticos, citas inexactas o fallas de razonamiento."
+          }
+        }
+      },
+      {
+        number: 20,
+        points: POINTS_PER_QUESTION,
+        topic: "Controles en agentes con acciones externas",
+        question: "Un agente prepara un informe y dispone de una herramienta para enviarlo por correo. ¿Qué control resulta apropiado si el envío requiere aprobación profesional?",
+        options: {
+          a: "Permitir el envío automático porque el informe ya fue generado.",
+          b: "Autorizar cualquier destinatario sugerido por el agente.",
+          c: "Eliminar los registros de acciones para simplificar el flujo.",
+          d: "Establecer una revisión y autorización humana antes del envío."
+        },
+        correct: "d",
+        explanation: {
+          whyCorrect: "Cuando un agente dispone de herramientas con efectos externos sensibles o irreversibles como enviar un correo, exigir una instancia de revisión y aprobación humana previa (human-in-the-loop) permite verificar el contenido, los adjuntos y los destinatarios antes de ejecutar la acción.",
+          whyWrong: {
+            a: "Que el borrador esté redactado no significa que haya sido validado profesionalmente para su envío.",
+            b: "Autorizar automáticamente cualquier destinatario sugerido expone a envíos erróneos o filtraciones de información.",
+            c: "Eliminar los registros de acciones suprime la trazabilidad y dificulta auditar qué ocurrió y bajo qué autorización."
+          }
+        }
+      }
+    ];
+
+    /**
+     * Formatea números decimales en formato académico en español (ej. 7.5 -> "7,50").
+     */
+    function formatDecimalEs(num) {
+      return Number(num).toFixed(2).replace(".", ",");
+    }
+
+    // Estado global de la aplicación
+    const state = {
+      phase: "start", // "start" | "exam" | "results"
+      currentIndex: 0, // 0 .. 19
+      answers: {}, // { [questionNumber]: "a" | "b" | "c" | "d" }
+      studentName: "",
+      studentId: "",
+      resultFilter: "all", // "all" | "correct" | "incorrect"
+      lastResult: null
+    };
+
+    // Referencias DOM
+    const startScreen = document.getElementById("startScreen");
+    const examScreen = document.getElementById("examScreen");
+    const resultsScreen = document.getElementById("resultsScreen");
+
+    const startForm = document.getElementById("startForm");
+    const studentNameInput = document.getElementById("studentName");
+    const studentIdInput = document.getElementById("studentId");
+
+    const headerExamStatus = document.getElementById("headerExamStatus");
+    const headerProgressTrack = document.getElementById("headerProgressTrack");
+    const headerProgressLabel = document.getElementById("headerProgressLabel");
+    const answeredCounter = document.getElementById("answeredCounter");
+    const progressBar = document.getElementById("progressBar");
+
+    const activeStudentName = document.getElementById("activeStudentName");
+    const activeStudentId = document.getElementById("activeStudentId");
+    const stepIndicatorText = document.getElementById("stepIndicatorText");
+    const questionNavGrid = document.getElementById("questionNavGrid");
+    const currentQuestionCard = document.getElementById("currentQuestionCard");
+
+    const btnPrevQuestion = document.getElementById("btnPrevQuestion");
+    const btnNextQuestion = document.getElementById("btnNextQuestion");
+    const btnFinishExam = document.getElementById("btnFinishExam");
+
+    const feedbackBanner = document.getElementById("feedbackBanner");
+    const feedbackBannerText = document.getElementById("feedbackBannerText");
+    const btnCloseBanner = document.getElementById("btnCloseBanner");
+
+    const resultsBreakdownContainer = document.getElementById("resultsBreakdownContainer");
+    const summaryBox = document.getElementById("summaryBox");
+    const summaryText = document.getElementById("summaryText");
+
+    /**
+     * Muestra notificaciones amigables en pantalla (sin alert/confirm).
+     */
+    function showBanner(message, type = "info") {
+      const styles = {
+        info: "bg-indigo-50 border-indigo-200 text-indigo-900",
+        warning: "bg-amber-50 border-amber-200 text-amber-950",
+        success: "bg-emerald-50 border-emerald-200 text-emerald-950"
+      };
+      feedbackBanner.className = `rounded-2xl border p-4 text-sm font-medium flex items-start justify-between gap-4 no-print ${styles[type] || styles.info}`;
+      feedbackBannerText.textContent = message;
+      feedbackBanner.classList.remove("hidden");
+    }
+
+    function hideBanner() {
+      feedbackBanner.classList.add("hidden");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    /**
+     * Alterna la pantalla visible según la fase actual.
+     */
+    function syncPhaseVisibility() {
+      startScreen.classList.toggle("hidden", state.phase !== "start");
+      examScreen.classList.toggle("hidden", state.phase !== "exam");
+      resultsScreen.classList.toggle("hidden", state.phase !== "results");
+
+      const inExam = state.phase === "exam";
+      headerExamStatus.classList.toggle("hidden", !inExam);
+      headerExamStatus.classList.toggle("flex", inExam);
+      headerProgressTrack.classList.toggle("hidden", !inExam);
+    }
+
+    /**
+     * Actualiza barra de progreso, contador y botonera de navegación del examen.
+     */
+    function updateExamHeaderAndControls() {
+      const total = EXAM_QUESTIONS.length;
+      const currentNumber = state.currentIndex + 1;
+      const answeredCount = Object.keys(state.answers).length;
+      const progressPct = Math.round((currentNumber / total) * 100);
+
+      headerProgressLabel.textContent = `Pregunta ${currentNumber} de ${total}`;
+      stepIndicatorText.textContent = `Pregunta ${currentNumber} de ${total}`;
+      answeredCounter.textContent = String(answeredCount);
+      progressBar.style.width = `${progressPct}%`;
+
+      btnPrevQuestion.disabled = state.currentIndex === 0;
+
+      const isLastQuestion = state.currentIndex === total - 1;
+      btnNextQuestion.classList.toggle("hidden", isLastQuestion);
+      btnFinishExam.classList.toggle("hidden", !isLastQuestion);
+    }
+
+    /**
+     * Renderiza la cuadrícula rápida de las 20 preguntas (sin revelar aciertos/errores).
+     */
+    function renderQuestionNavGrid() {
+      questionNavGrid.innerHTML = EXAM_QUESTIONS.map((q, idx) => {
+        const isCurrent = idx === state.currentIndex;
+        const isAnswered = Boolean(state.answers[q.number]);
+
+        let btnClass =
+          "h-8 rounded-lg text-xs font-bold border transition cursor-pointer flex items-center justify-center ";
+        if (isCurrent) {
+          btnClass += "bg-indigo-600 text-white border-indigo-600 ring-2 ring-indigo-500/30";
+        } else if (isAnswered) {
+          btnClass += "bg-indigo-50 text-indigo-800 border-indigo-300 hover:bg-indigo-100";
+        } else {
+          btnClass += "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100";
+        }
+
+        return `
+          <button
+            type="button"
+            data-nav-index="${idx}"
+            class="${btnClass}"
+            title="Ir a pregunta ${q.number}${isAnswered ? " (respondida)" : " (pendiente)"}"
+          >
+            ${q.number}
+          </button>
+        `;
+      }).join("");
+
+      questionNavGrid.querySelectorAll("button[data-nav-index]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.currentIndex = Number(btn.getAttribute("data-nav-index"));
+          hideBanner();
+          renderExamStep();
+        });
+      });
+    }
+
+    /**
+     * Renderiza la pregunta actual en modo evaluación:
+     * SOLO resalta visualmente la opción elegida, sin indicar si es correcta o incorrecta.
+     */
+    function renderCurrentQuestion() {
+      const q = EXAM_QUESTIONS[state.currentIndex];
+      const selectedOption = state.answers[q.number] || null;
+
+      const optionsHtml = ["a", "b", "c", "d"]
+        .map((optKey) => {
+          const isSelected = selectedOption === optKey;
+          const cardClasses =
+            "option-card flex items-start gap-3.5 rounded-xl border p-4 cursor-pointer select-none " +
+            (isSelected
+              ? "bg-indigo-50 border-indigo-600 ring-2 ring-indigo-500/20 text-slate-900"
+              : "bg-white border-slate-200 hover:border-indigo-300 hover:bg-slate-50/70 text-slate-800");
+
+          const badgeClasses =
+            "w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold uppercase shrink-0 mt-0.5 border " +
+            (isSelected
+              ? "bg-indigo-600 text-white border-indigo-600"
+              : "bg-slate-100 text-slate-700 border-slate-300");
+
+          const inputId = `q_${q.number}_${optKey}`;
+
+          return `
+            <label for="${inputId}" class="${cardClasses}">
+              <input
+                type="radio"
+                id="${inputId}"
+                name="current_question_option"
+                value="${optKey}"
+                ${isSelected ? "checked" : ""}
+                class="sr-only"
+              />
+              <span class="${badgeClasses}">${optKey}</span>
+              <span class="text-sm sm:text-base leading-relaxed flex-1">${escapeHtml(q.options[optKey])}</span>
+              ${
+                isSelected
+                  ? `<span class="ml-auto text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 shrink-0">Seleccionada</span>`
+                  : ""
+              }
+            </label>
+          `;
+        })
+        .join("");
+
+      currentQuestionCard.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-900 text-white text-sm font-bold shrink-0">
+              ${q.number}
+            </span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-lg">
+              ${escapeHtml(q.topic)}
+            </span>
+            <span class="text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-lg">
+              Valor: ${formatDecimalEs(q.points)} pts
+            </span>
+          </div>
+
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${
+            selectedOption
+              ? "bg-indigo-50 text-indigo-700 border border-indigo-200"
+              : "bg-slate-100 text-slate-600"
+          }">
+            ${selectedOption ? `Opción ${selectedOption.toUpperCase()} marcada` : "Sin responder"}
+          </span>
+        </div>
+
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+          ${escapeHtml(q.question)}
+        </h2>
+
+        <div class="space-y-3" role="radiogroup" aria-label="Pregunta ${q.number}">
+          ${optionsHtml}
+        </div>
+      `;
+
+      currentQuestionCard.querySelectorAll('input[type="radio"]').forEach((radio) => {
+        radio.addEventListener("change", (event) => {
+          state.answers[q.number] = event.target.value;
+          hideBanner();
+          renderExamStep();
+        });
+      });
+    }
+
+    /**
+     * Renderiza todo el paso actual del examen.
+     */
+    function renderExamStep() {
+      updateExamHeaderAndControls();
+      renderQuestionNavGrid();
+      renderCurrentQuestion();
+    }
+
+    /**
+     * Inicia el examen desde la pantalla de bienvenida.
+     */
+    function handleStartExam(event) {
+      event.preventDefault();
+      const name = studentNameInput.value.trim();
+      const id = studentIdInput.value.trim();
+
+      if (!name) {
+        showBanner("Por favor, ingresá tu nombre completo para comenzar el examen.", "warning");
+        studentNameInput.focus();
+        return;
+      }
+
+      state.studentName = name;
+      state.studentId = id;
+      state.currentIndex = 0;
+      state.answers = {};
+      state.phase = "exam";
+
+      activeStudentName.textContent = name;
+      activeStudentId.textContent = id ? ` (${id})` : "";
+
+      hideBanner();
+      syncPhaseVisibility();
+      renderExamStep();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Finaliza el examen al presionar "Finalizar y ver resultado" y calcula todo al final.
+     */
+    function finishAndShowResults() {
+      const total = EXAM_QUESTIONS.length;
+      const unanswered = EXAM_QUESTIONS.filter((q) => !state.answers[q.number]);
+
+      if (unanswered.length > 0) {
+        const firstMissing = unanswered[0];
+        state.currentIndex = firstMissing.number - 1;
+        renderExamStep();
+        showBanner(
+          `Te faltan responder ${unanswered.length} ${
+            unanswered.length === 1 ? "pregunta" : "preguntas"
+          } (la primera pendiente es la N.º ${firstMissing.number}). Completá todas las preguntas antes de ver el resultado final.`,
+          "warning"
+        );
+        return;
+      }
+
+      hideBanner();
+
+      let correctCount = 0;
+      const details = EXAM_QUESTIONS.map((q) => {
+        const chosen = state.answers[q.number] || null;
+        const ok = chosen === q.correct;
+        if (ok) correctCount += 1;
+        return {
+          question: q,
+          chosen,
+          ok,
+          earnedPoints: ok ? q.points : 0
+        };
+      });
+
+      const incorrectCount = total - correctCount;
+      const rawPoints = Number((correctCount * POINTS_PER_QUESTION).toFixed(2));
+      // Escala estricta de 1,00 a 10,00 (si el puntaje acumulado es < 1,00 se fija en 1,00)
+      const finalGrade = Math.min(MAX_GRADE, Math.max(MIN_GRADE, rawPoints));
+      const clampedToMin = rawPoints < MIN_GRADE;
+      const passed = finalGrade >= PASS_GRADE;
+
+      state.lastResult = {
+        studentName: state.studentName,
+        studentId: state.studentId,
+        correctCount,
+        incorrectCount,
+        total,
+        rawPoints,
+        finalGrade,
+        clampedToMin,
+        passed,
+        details,
+        timestamp: new Date().toLocaleString("es-AR")
+      };
+
+      state.phase = "results";
+      state.resultFilter = "all";
+      syncPhaseVisibility();
+
+      // Poblar encabezado de resultados
+      document.getElementById("resultStudentHeading").textContent = state.studentName;
+      document.getElementById("resultStudentMeta").textContent =
+        (state.studentId ? `Identificador: ${state.studentId} · ` : "") +
+        `Finalizado el ${state.lastResult.timestamp}`;
+
+      const passBadge = document.getElementById("passBadge");
+      const finalGradeHeroCard = document.getElementById("finalGradeHeroCard");
+      const resultFinalGradeHero = document.getElementById("resultFinalGradeHero");
+      const resultHeroStatusWord = document.getElementById("resultHeroStatusWord");
+      const statusMetricCard = document.getElementById("statusMetricCard");
+      const resultErrorsSub = document.getElementById("resultErrorsSub");
+
+      const formattedFinalGrade = `${formatDecimalEs(finalGrade)} / 10`;
+      resultFinalGradeHero.textContent = formattedFinalGrade;
+
+      if (passed) {
+        passBadge.textContent = "APROBADO (≥ 7,00)";
+        passBadge.className =
+          "inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800 border border-emerald-200";
+        finalGradeHeroCard.className =
+          "rounded-2xl border-2 border-emerald-300 bg-emerald-50 text-emerald-950 px-6 py-4 text-center shrink-0";
+        resultHeroStatusWord.textContent = "Aprobado";
+        statusMetricCard.className =
+          "rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 p-3.5 sm:p-4 text-center";
+        document.getElementById("resultFeedbackMessage").textContent =
+          `¡Felicitaciones! Obtuviste ${formatDecimalEs(finalGrade)} puntos en la escala de 1 a 10 y superaste el mínimo de aprobación de 7,00 puntos.`;
+      } else {
+        passBadge.textContent = "DESAPROBADO (< 7,00)";
+        passBadge.className =
+          "inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-rose-100 text-rose-800 border border-rose-200";
+        finalGradeHeroCard.className =
+          "rounded-2xl border-2 border-rose-300 bg-rose-50 text-rose-950 px-6 py-4 text-center shrink-0";
+        resultHeroStatusWord.textContent = "Desaprobado";
+        statusMetricCard.className =
+          "rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 p-3.5 sm:p-4 text-center";
+        document.getElementById("resultFeedbackMessage").textContent =
+          `Obtuviste ${formatDecimalEs(finalGrade)} puntos en la escala de 1 a 10. Se requieren al menos 7,00 puntos (14 respuestas correctas) para aprobar.`;
+      }
+
+      document.getElementById("resultFinalGradeCard").textContent = formattedFinalGrade;
+      document.getElementById("resultAccumulatedFormula").textContent =
+        `${correctCount} × 0,50 = ${formatDecimalEs(rawPoints)} pts`;
+      document.getElementById("resultClampNote").textContent = clampedToMin
+        ? "Ajustado a nota mínima 1,00"
+        : "0,50 pts por acierto";
+      document.getElementById("resultScoreFraction").textContent = `${correctCount} / ${total}`;
+      resultErrorsSub.textContent = `${incorrectCount} ${incorrectCount === 1 ? "incorrecta" : "incorrectas"}`;
+
+      document.getElementById("filterIncorrectCount").textContent = String(incorrectCount);
+      document.getElementById("filterCorrectCount").textContent = String(correctCount);
+
+      setActiveResultFilter("all");
+      renderResultsBreakdown();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Renderiza el desglose detallado de las 20 preguntas en la pantalla de resultados.
+     */
+    function renderResultsBreakdown() {
+      if (!state.lastResult) return;
+
+      const filtered = state.lastResult.details.filter((item) => {
+        if (state.resultFilter === "correct") return item.ok;
+        if (state.resultFilter === "incorrect") return !item.ok;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        resultsBreakdownContainer.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-1.5">
+            <p class="text-base font-bold text-slate-800">No hay preguntas en esta categoría.</p>
+            <p class="text-sm text-slate-500">Seleccioná "Todas (20)" para visualizar el desglose completo.</p>
+          </div>
+        `;
+        return;
+      }
+
+      resultsBreakdownContainer.innerHTML = filtered
+        .map(({ question: q, chosen, ok, earnedPoints }) => {
+          const borderClass = ok ? "border-emerald-300" : "border-rose-300";
+          const statusBadge = ok
+            ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">✓ Correcta (+${formatDecimalEs(earnedPoints)} pts)</span>`
+            : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">✕ Incorrecta (0,00 pts)</span>`;
+
+          const optionsListHtml = ["a", "b", "c", "d"]
+            .map((optKey) => {
+              const isRight = q.correct === optKey;
+              const isChosen = chosen === optKey;
+
+              let rowClass = "flex items-start gap-3 rounded-xl border p-3 text-xs sm:text-sm ";
+              let badgeClass =
+                "w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold uppercase shrink-0 border ";
+              let tagHtml = "";
+
+              if (isRight) {
+                rowClass += "bg-emerald-50 border-emerald-400 text-slate-900 font-medium";
+                badgeClass += "bg-emerald-600 text-white border-emerald-600";
+                tagHtml = `<span class="ml-auto text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-200 text-emerald-950 shrink-0">Respuesta correcta</span>`;
+              } else if (isChosen && !isRight) {
+                rowClass += "bg-rose-50 border-rose-400 text-slate-900 font-medium";
+                badgeClass += "bg-rose-600 text-white border-rose-600";
+                tagHtml = `<span class="ml-auto text-[11px] font-bold px-2 py-0.5 rounded bg-rose-200 text-rose-950 shrink-0">Tu elección</span>`;
+              } else {
+                rowClass += "bg-slate-50/70 border-slate-200 text-slate-600";
+                badgeClass += "bg-white text-slate-500 border-slate-300";
+              }
+
+              return `
+                <div class="${rowClass}">
+                  <span class="${badgeClass}">${optKey}</span>
+                  <span class="flex-1 leading-relaxed">${escapeHtml(q.options[optKey])}</span>
+                  ${tagHtml}
+                </div>
+              `;
+            })
+            .join("");
+
+          const wrongKeys = ["a", "b", "c", "d"].filter((k) => k !== q.correct);
+          const wrongReasonsHtml = wrongKeys
+            .map(
+              (wk) => `
+              <li class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <span class="font-bold uppercase text-slate-900">${wk}.</span> ${escapeHtml(q.explanation.whyWrong[wk])}
+              </li>
+            `
+            )
+            .join("");
+
+          return `
+            <article class="bg-white rounded-2xl border ${borderClass} shadow-sm p-5 sm:p-6 space-y-4 print-shadow-none">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl ${
+                    ok ? "bg-emerald-600" : "bg-rose-600"
+                  } text-white text-sm font-bold shrink-0">
+                    ${q.number}
+                  </span>
+                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
+                    ${escapeHtml(q.topic)}
+                  </span>
+                </div>
+                ${statusBadge}
+              </div>
+
+              <h4 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                ${escapeHtml(q.question)}
+              </h4>
+
+              <div class="flex flex-wrap gap-2 text-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-semibold">
+                  Elegiste: <strong class="uppercase">${chosen || "Sin responder"}</strong>
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 font-semibold">
+                  Correcta: <strong class="uppercase">${q.correct}</strong>
+                </span>
+              </div>
+
+              <div class="space-y-2">
+                ${optionsListHtml}
+              </div>
+
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+                <p class="text-xs font-bold uppercase tracking-wider text-indigo-700">
+                  Explicación pedagógica
+                </p>
+                <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                  <span class="font-bold text-emerald-900">Por qué es correcta la (${q.correct}):</span>
+                  ${escapeHtml(q.explanation.whyCorrect)}
+                </p>
+                <div class="space-y-1 pt-1">
+                  <p class="text-xs font-bold uppercase tracking-wide text-slate-600">
+                    Descarte de las otras opciones:
+                  </p>
+                  <ul class="space-y-1 pl-1">
+                    ${wrongReasonsHtml}
+                  </ul>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function setActiveResultFilter(filterValue) {
+      state.resultFilter = filterValue;
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        const val = btn.getAttribute("data-filter");
+        if (val === filterValue) {
+          btn.className =
+            "filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white cursor-pointer";
+        } else if (val === "incorrect") {
+          btn.className =
+            "filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 cursor-pointer";
+        } else if (val === "correct") {
+          btn.className =
+            "filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 cursor-pointer";
+        } else {
+          btn.className =
+            "filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-800 border border-slate-200 hover:bg-slate-200 cursor-pointer";
+        }
+      });
+    }
+
+    /**
+     * Copia un resumen textual del resultado final al portapapeles.
+     */
+    function copySummaryToClipboard() {
+      if (!state.lastResult) return;
+      const r = state.lastResult;
+
+      const lines = r.details.map(
+        (d) =>
+          `P${d.question.number}: ${d.ok ? `CORRECTA (+${formatDecimalEs(d.earnedPoints)} pts)` : "INCORRECTA (0,00 pts)"} [elegida: ${(
+            d.chosen || "-"
+          ).toUpperCase()} | correcta: ${d.question.correct.toUpperCase()}]`
+      );
+
+      const report = [
+        "EXAMEN — INTELIGENCIA ARTIFICIAL APLICADA AL DERECHO",
+        `Estudiante: ${r.studentName}${r.studentId ? ` (${r.studentId})` : ""}`,
+        `Fecha: ${r.timestamp}`,
+        `Nota Final (escala 1 a 10): ${formatDecimalEs(r.finalGrade)} / 10 — ${r.passed ? "APROBADO (≥ 7,00)" : "DESAPROBADO (< 7,00)"}`,
+        `Puntaje acumulado: ${r.correctCount} × 0,50 pts = ${formatDecimalEs(r.rawPoints)} pts (${r.correctCount}/${r.total} aciertos)`,
+        "--------------------------------------------------",
+        ...lines
+      ].join("\n");
+
+      summaryText.textContent = report;
+      summaryBox.classList.remove("hidden");
+
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = report;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "absolute";
+        textarea.style.left = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+        showBanner("Resumen copiado al portapapeles.", "success");
+      } catch (err) {
+        showBanner("Resumen generado en pantalla para copiar manualmente.", "info");
+      }
+    }
+
+    /**
+     * Reinicia el examen regresando a la pantalla de inicio con respuestas limpias.
+     */
+    function restartExam() {
+      state.phase = "start";
+      state.currentIndex = 0;
+      state.answers = {};
+      state.resultFilter = "all";
+      state.lastResult = null;
+
+      summaryBox.classList.add("hidden");
+      hideBanner();
+      syncPhaseVisibility();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Listeners de eventos
+    startForm.addEventListener("submit", handleStartExam);
+
+    btnPrevQuestion.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        hideBanner();
+        renderExamStep();
+      }
+    });
+
+    btnNextQuestion.addEventListener("click", () => {
+      if (state.currentIndex < EXAM_QUESTIONS.length - 1) {
+        state.currentIndex += 1;
+        hideBanner();
+        renderExamStep();
+      }
+    });
+
+    btnFinishExam.addEventListener("click", finishAndShowResults);
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setActiveResultFilter(btn.getAttribute("data-filter"));
+        renderResultsBreakdown();
+      });
+    });
+
+    document.getElementById("btnCopySummary").addEventListener("click", copySummaryToClipboard);
+    document.getElementById("btnHideSummaryBox").addEventListener("click", () => {
+      summaryBox.classList.add("hidden");
+    });
+    document.getElementById("btnPrintExam").addEventListener("click", () => {
+      window.print();
+    });
+    document.getElementById("btnRestartExam").addEventListener("click", restartExam);
+    btnCloseBanner.addEventListener("click", hideBanner);
+
+    // Inicialización en pantalla de inicio
+    syncPhaseVisibility();
+  </script>
+</body>
+</html>
